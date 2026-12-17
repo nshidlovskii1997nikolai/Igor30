@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Игорь, с 30-летием! 🎉</title>
+  <style>
+    :root {
+      --bg-dark: #0a0a0f;
+      --bg-card: #14141d;
+      --gold-light: #ffe28a;
+      --gold-main: #d4af37;
+      --gold-dark: #996515;
+      --text-main: #f8f9fa;
+      --text-muted: #b0b3c1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.18) 0%, transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(153, 101, 21, 0.12) 0%, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 16px 28px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .header {
+      text-align: center;
+      max-width: 420px;
+      z-index: 2;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-light);
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: clamp(26px, 7.5vw, 34px);
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #fff5c0 0%, #d4af37 50%, #aa771c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 12px rgba(212, 175, 55, 0.25);
+    }
+
+    .subtitle {
+      font-size: clamp(14px, 4vw, 15px);
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Контейнер колеса */
+    .wheel-stage {
+      position: relative;
+      width: min(88vw, 360px);
+      height: min(88vw, 360px);
+      margin: 18px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    /* Внешнее золотое сияние */
+    .wheel-glow {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--gold-dark), var(--gold-light), var(--gold-main), var(--gold-dark), var(--gold-light), var(--gold-main));
+      box-shadow: 0 0 35px rgba(212, 175, 55, 0.35), inset 0 0 12px rgba(0, 0, 0, 0.8);
+      z-index: 1;
+    }
+
+    .wheel-inner-border {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: #0d0d14;
+      z-index: 2;
+    }
+
+    #wheel {
+      position: relative;
+      width: calc(100% - 14px);
+      height: calc(100% - 14px);
+      border-radius: 50%;
+      z-index: 3;
+      will-change: transform;
+      display: block;
+    }
+
+    /* Центральная золотая кнопка-заглушка */
+    .wheel-center {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff3b0, #d4af37 60%, #7d530e 100%);
+      border: 3px solid #1a1508;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), inset 0 1px 4px rgba(255, 255, 255, 0.8);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #1c1607;
+    }
+
+    /* Стрелка-указатель сверху */
+    .pointer {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36px;
+      height: 44px;
+      z-index: 6;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7));
+    }
+
+    .pointer svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Кнопка запуска */
+    .controls {
+      width: 100%;
+      max-width: 340px;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .btn-spin {
+      width: 100%;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffe28a 0%, #d4af37 50%, #b0821c 100%);
+      color: #141004;
+      font-size: 18px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-spin:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-spin:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #7c8094;
+    }
+
+    /* Всплывающее окно (модалка) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 10, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #1b1b26 0%, #111118 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.6);
+      border-radius: 24px;
+      padding: 28px 22px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(212, 175, 55, 0.2);
+      transform: scale(0.88) translateY(16px);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      z-index: 101;
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-icon {
+      font-size: 46px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .modal-title {
+      font-size: 25px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff5c0, #d4af37);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .modal-text {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #e6e7ee;
+      margin-bottom: 14px;
+    }
+
+    .modal-ps {
+      background: rgba(212, 175, 55, 0.1);
+      border-left: 3px solid var(--gold-main);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #f3e5ab;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .btn-retry {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold-light);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-retry:active {
+      transform: scale(0.97);
+      background: rgba(212, 175, 55, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <header class="header">
+    <div class="badge">Юбилейный розыгрыш • 30 лет</div>
+    <h1>Игорь, с 30-летием! 🎉</h1>
+    <p class="subtitle">
+      Ты мастерски устраиваешь праздники для всех — сегодня судьба решила устроить сюрприз тебе! Крути колесо и забирай свой приз.
+    </p>
+  </header>
+
+  <main class="wheel-stage">
+    <div class="wheel-glow"></div>
+    <div class="wheel-inner-border"></div>
+    <div class="pointer">
+      <svg viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 43L3 10C1.5 6.5 4 2 8 2H28C32 2 34.5 6.5 33 10L18 43Z" fill="url(#goldGrad)" stroke="#1a1405" stroke-width="2.5"/>
+        <circle cx="18" cy="12" r="4" fill="#1a1405"/>
+        <defs>
+          <linearGradient id="goldGrad" x1="18" y1="2" x2="18" y2="43" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FFF4B8"/>
+            <stop offset="0.5" stop-color="#D4AF37"/>
+            <stop offset="1" stop-color="#8A5E10"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <canvas id="wheel" width="600" height="600"></canvas>
+    <div class="wheel-center">30</div>
+  </main>
+
+  <footer class="controls">
+    <button id="spinBtn" class="btn-spin">Испытать удачу</button>
+    <div class="hint">Всё абсолютно честно* (*нет)</div>
+  </footer>
+
+  <!-- Модальное окно -->
+  <div id="modalOverlay" class="modal-overlay">
+    <div class="modal">
+      <span class="modal-icon">🥂</span>
+      <h2 class="modal-title">Твой приз: 5 000 ₽!</h2>
+      <p class="modal-text">
+        Ух, почти Mercedes 300 SLR! С юбилеем, бро! Желаем, чтобы каждый твой ивент проходил с аншлагом, клиенты были в восторге, бюджеты только росли, а жизнь радовала яркими проектами и крутыми моментами!
+      </p>
+      <div class="modal-ps">
+        <strong>P.S.</strong> Бонус <em>«Переезд в Москву»</em> всё ещё ждёт твоего возвращения из Калининграда — двери всегда открыты! 😄
+      </div>
+      <button id="retryBtn" class="btn-retry">Крутануть ещё раз</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const wheelCanvas = document.getElementById('wheel');
+      const ctx = wheelCanvas.getContext('2d');
+      const spinBtn = document.getElementById('spinBtn');
+      const modalOverlay = document.getElementById('modalOverlay');
+      const retryBtn = document.getElementById('retryBtn');
+
+      // 5 равных секторов по 72 градуса (по часовой стрелке от 0°)
+      // 5 000 рублей (индекс 0) граничит с Mercedes-Benz 300 SLR (индекс 1)
+      const segments = [
+        { lines: ['5 000', 'рублей'], color: '#d9264a', textColor: '#ffffff' },          // 0° - 72°
+        { lines: ['Mercedes-Benz', '300 SLR'], color: '#1b4f9c', textColor: '#ffffff' }, // 72° - 144°
+        { lines: ['Дом на', 'озере Комо'], color: '#0e8770', textColor: '#ffffff' },     // 144° - 216°
+        { lines: ['Переезд', 'в Москву'], color: '#d97706', textColor: '#ffffff' },      // 216° - 288°
+        { lines: ['Вилла', 'в ОАЭ'], color: '#7e22ce', textColor: '#ffffff' }            // 288° - 360°
+      ];
+
+      const numSegments = segments.length;
+      const segAngle = (2 * Math.PI) / numSegments;
+      const cx = wheelCanvas.width / 2;
+      const cy = wheelCanvas.height / 2;
+      const radius = cx - 4;
+
+      function drawWheel() {
+        ctx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+
+        for (let i = 0; i < numSegments; i++) {
+          // Сдвигаем так, чтобы угол 0 начинался строго сверху (-90° в canvas)
+          const startAngle = i * segAngle - Math.PI / 2;
+          const endAngle = startAngle + segAngle;
+          const seg = segments[i];
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, startAngle, endAngle);
+          ctx.closePath();
+          ctx.fillStyle = seg.color;
+          ctx.fill();
+
+          // Золотая разделительная линия
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#d4af37';
+          ctx.stroke();
+
+          // Текст внутри сектора
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(startAngle + segAngle / 2);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = seg.textColor;
+
+          // Тень для отличной читаемости
+          ctx.shadowColor = 'rgba(0,0,0,0.45)';
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetX = 1;
+          ctx.shadowOffsetY = 1;
+
+          const textRadius = radius * 0.62;
+          const fontSize = seg.lines[0].length > 10 ? 23 : 27;
+          ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+
+          if (seg.lines.length === 2) {
+            ctx.fillText(seg.lines[0], textRadius, -16);
+            ctx.fillText(seg.lines[1], textRadius, 16);
+          } else {
+            ctx.fillText(seg.lines[0], textRadius, 0);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      drawWheel();
+
+      let currentRotation = 0;
+      let isSpinning = false;
+
+      // Вычисление угла остановки с подкруткой:
+      // Сектор 0 («5 000 рублей») занимает 0°..72°, сектор 1 («Mercedes-Benz 300 SLR») — 72°..144°.
+      // Стрелка неподвижна сверху (0°). При повороте колеса на угол R (deg) по часовой стрелке,
+      // под стрелкой оказывается точка колеса с углом (360 - (R % 360)) % 360.
+      // Чтобы стрелка замерла на «5 000 рублей» прямо у границы с Mercedes-Benz 300 SLR (около 72°),
+      // нам нужен угол точки ~69.5° (запас 2.5° от линии раздела, чтобы точно не перейти границу).
+      function startSpin() {
+        if (isSpinning) return;
+        isSpinning = true;
+        spinBtn.disabled = true;
+
+        const targetOffsetDeg = 69.5; // Близко к границе 72° с Mercedes-Benz 300 SLR
+        const desiredMod = (360 - targetOffsetDeg) % 360; // 290.5°
+
+        const currentMod = ((currentRotation % 360) + 360) % 360;
+        let delta = desiredMod - currentMod;
+        if (delta <= 0) delta += 360;
+
+        // 7 полных оборотов + точная доводка до цели
+        const totalRotation = currentRotation + (360 * 7) + delta;
+
+        wheelCanvas.style.transition = 'transform 6s cubic-bezier(0.12, 0.85, 0.1, 1)';
+        wheelCanvas.style.transform = `rotate(${totalRotation}deg)`;
+
+        currentRotation = totalRotation;
+
+        setTimeout(() => {
+          launchConfetti();
+          setTimeout(() => {
+            modalOverlay.classList.add('active');
+            isSpinning = false;
+            spinBtn.disabled = false;
+          }, 450);
+        }, 6050);
+      }
+
+      spinBtn.addEventListener('click', startSpin);
+
+      retryBtn.addEventListener('click', () => {
+        modalOverlay.classList.remove('active');
+        stopConfetti();
+        // Мгновенно сбрасываем колесо в исходное положение для красивого повторного запуска
+        wheelCanvas.style.transition = 'none';
+        currentRotation = 0;
+        wheelCanvas.style.transform = 'rotate(0deg)';
+        // Форсируем перерисовку перед следующим запуском
+        void wheelCanvas.offsetWidth;
+        setTimeout(startSpin, 150);
+      });
+
+      /* === Анимация конфетти на Canvas === */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const cCtx = confettiCanvas.getContext('2d');
+      let confettiParticles = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      const confettiColors = ['#ffe28a', '#d4af37', '#d9264a', '#0e8770', '#1b4f9c', '#ffffff', '#f59e0b'];
+
+      function createConfettiBurst() {
+        const count = 130;
+        const originX = confettiCanvas.width / 2;
+        const originY = confettiCanvas.height * 0.42;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const velocity = 6 + Math.random() * 14;
+          confettiParticles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * velocity,
+            vy: Math.sin(angle) * velocity - 6,
+            size: 6 + Math.random() * 7,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+            rotation: Math.random() * 360,
+            rotationSpeed: (Math.random() - 0.5) * 14,
+            gravity: 0.28 + Math.random() * 0.12,
+            drag: 0.985,
+            opacity: 1,
+            shape: Math.random() > 0.4 ? 'rect' : 'circle'
+          });
+        }
+      }
+
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.rotationSpeed;
+          p.opacity -= 0.006;
+
+          if (p.opacity <= 0 || p.y > confettiCanvas.height + 20) {
+            confettiParticles.splice(i, 1);
+            continue;
+          }
+
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rotation * Math.PI) / 180);
+          cCtx.globalAlpha = Math.max(0, p.opacity);
+          cCtx.fillStyle = p.color;
+
+          if (p.shape === 'rect') {
+            cCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          } else {
+            cCtx.beginPath();
+            cCtx.arc(0, 0, p.size / 2.5, 0, Math.PI * 2);
+            cCtx.fill();
+          }
+
+          cCtx.restore();
+        }
+
+        if (confettiParticles.length > 0) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiAnimId = null;
+        }
+      }
+
+      function launchConfetti() {
+        stopConfetti();
+        createConfettiBurst();
+        animateConfetti();
+      }
+
+      function stopConfetti() {
+        if (confettiAnimId) {
+          cancelAnimationFrame(confettiAnimId);
+          confettiAnimId = null;
+        }
+        confettiParticles = [];
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    })();
+  </script>
+</body>
+</html>
